@@ -15,8 +15,9 @@ code:
 # Game
 
 The game itself, in Rust on Bevy ([[Stargrim Is Completely Rust, on Bevy]]): one window, in first person
-([[Stargrim Is First Person, Single Player With Online Co-op]]). For now it holds one stage, the forge's prototype
-in the engine, to walk and look around in ([[Claude Sets Up the Repo]]).
+([[Stargrim Is First Person, Single Player With Online Co-op]]). What the game will be is undecided
+([[The Game's Scope Is Undecided]]); for now it holds one test stage, the forge's prototype in the engine, to walk
+and look around in ([[Claude Sets Up the Repo]]).
 
 ## How it works
 
@@ -27,7 +28,8 @@ in the engine, to walk and look around in ([[Claude Sets Up the Repo]]).
   eye height (1.62 m), looks up and down. A click takes the mouse, Escape gives it back; W, A, S and D walk.
 - **The arms and carbine** are the forge's viewmodel ([[Forge]]), held before the eye where the forge drew them, and
   drawn by a second camera over the world's, so they never sink into a wall. Holding the right button brings the
-  sight to the eye: the viewmodel moves to the export's `sight` place, easing in and out.
+  sight to the eye: the viewmodel moves to the export's `sight` place, easing in and out. The sight's pane is
+  see-through ([[The Sight Is See-Through]]): the export marks it blended, so the world drawn first shows through.
 - **The figures**: the Vanguard set in its three colour schemes, standing at low ready ahead of first person.
 - Both cameras see through the forge's first-person lens and tone-map as Blender does (AgX).
 

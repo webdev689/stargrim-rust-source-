@@ -28,7 +28,8 @@ Today it makes the prototype: the Vanguard armour set and the carbine, held with
 - `tools/prototype/` is Stargrim's own code on top of it, run in Blender's Python (bpy as a module,
   `requirements.txt`):
   - `vanguard.py` registers the set with the forge's armour, in one of three colour schemes: navy, slate or desert.
-  - `carbine.py` builds the rifle over the forge's Thunderlock grip; `scene.py` the lights, ground and camera.
+  - `carbine.py` builds the rifle over the forge's Thunderlock grip, its sight's pane clear glass
+    ([[The Sight Is See-Through]]); `scene.py` the lights, ground and camera.
   - `hands.py` builds No Shores' first-person arms and gauntlets on the carbine, hides the forge's own hands, and
     adds the low-ready idle to the forge's poses.
   - `first_person.py` shoots the view the player sees: the arms and carbine at the hip and down the sight.

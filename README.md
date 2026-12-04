@@ -1,10 +1,7 @@
 # Stargrim
 
-> "I'm envisioning a sort of science fiction space oriented game based off of Battlefront 2's galactic conquest
-> mode."
-
-A first-person science fiction game, single player with online co-op. Everything is Rust; the forge that makes its
-models is Python in Blender.
+A first-person science fiction game, single player with online co-op; what it will be beyond that is not decided
+yet. Everything is Rust; the forge that makes its models is Python in Blender.
 
 ## Start
 
