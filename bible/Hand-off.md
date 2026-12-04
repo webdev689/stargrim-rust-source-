@@ -10,6 +10,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Open pull requests
 
 - #1 The forge, kept as No Shores ships it, and the prototype on it
+- #2 The game opens on Bevy, walking the forge's prototype in first person
 
 ## Built
 
