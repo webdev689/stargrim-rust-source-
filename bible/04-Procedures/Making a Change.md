@@ -16,6 +16,7 @@ type: procedure
    description against `git diff origin/main...HEAD`: every test, file and number they name exists on the head.
 7. **Ask the owner**, then merge with a merge commit once CI is green on the branch's latest commit, and delete the
    branch ([[Branches and Merging]]). Every merge into `main` and every deploy waits for the owner's yes, every time.
+   A merge into `main` also builds and releases the Windows client ([[Client]]).
 
 ## Done means
 

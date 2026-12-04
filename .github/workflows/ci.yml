@@ -56,9 +56,71 @@ jobs:
       - name: cargo xtask check ${{ matrix.part }}
         run: cargo xtask check ${{ matrix.part }}
 
+  # The forge's models for the Windows build (bible/02-Systems/Client.md), made in Blender's Python.
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+      - name: Install Blender's module
+        run: pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt
+      - name: Make the models
+        run: python -I tools/prototype/export.py --out "$RUNNER_TEMP/models"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: models
+          path: ${{ runner.temp }}/models/*.glb
+          if-no-files-found: error
+
+  # The Windows client, built on every run so a merge cannot break it; only a push to main releases it.
+  windows:
+    needs: models
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: windows
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build the game and the launcher
+        run: cargo build --release --locked -p game -p launcher
+      # the launcher's tests on Windows itself: its tar, its folders, its renames
+      - name: Test the launcher
+        run: cargo test --release --locked -p launcher
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: models
+          path: package/generated/models
+      # A build is the game beside its models, packed as the launcher unpacks it; the launcher goes out as Stargrim.exe.
+      - name: Pack the build
+        run: |
+          set -euo pipefail
+          cp target/release/stargrim.exe package/
+          mkdir dist
+          tar -czf dist/stargrim-windows.tar.gz -C package .
+          cp target/release/stargrim-launcher.exe dist/Stargrim.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+
   # One check that passes only when every part did, so a rule on `main` can require it by one name.
   check:
-    needs: part
+    needs: [part, windows]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -66,6 +128,31 @@ jobs:
       - name: Every part passed
         env:
           PARTS: ${{ needs.part.result }}
+          WINDOWS: ${{ needs.windows.result }}
         run: |
-          echo "the parts: $PARTS"
-          [ "$PARTS" = success ]
+          echo "the parts: $PARTS; the Windows client: $WINDOWS"
+          [ "$PARTS" = success ] && [ "$WINDOWS" = success ]
+
+  # Each merge into main releases the Windows client, named for its commit (bible/02-Systems/Client.md); the
+  # launcher finds it as the newest release.
+  release:
+    needs: check
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: windows
+          path: dist
+      - name: Release the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="build-${GITHUB_SHA::7}"
+          gh release create "$tag" dist/stargrim-windows.tar.gz dist/Stargrim.exe \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "$tag" --notes "The game as of $GITHUB_SHA. Stargrim.exe fetches the newest build as it opens."

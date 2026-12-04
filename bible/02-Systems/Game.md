@@ -53,4 +53,3 @@ Building it on Linux needs the Wayland and keyboard libraries (`libwayland-dev`,
 - The stage reads darker than the forge's pictures. Its lamps are in the units Blender's glTF export and Bevy's import
   agree on, but they are small spheres shining all round, standing in for Blender's broad area lights, which shine
   only ahead; and there is no lamp by the eye as the forge's first-person shots have.
-- The game finds the models from its own folder (`crates/game`), so it runs from a checkout, through `cargo run`.
