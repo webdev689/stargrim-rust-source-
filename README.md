@@ -15,6 +15,13 @@ Rust is pinned in `rust-toolchain.toml`; `rustup` installs it on first use. On L
 
 ## Play the prototype
 
+On Windows, download
+[Stargrim.exe](https://github.com/webdev689/stargrim-rust-source-/releases/latest/download/Stargrim.exe) and open
+it: each time it opens it fetches the newest build, one for every change merged. It is not signed yet, so Windows
+warns the first time ("More info", then "Run anyway").
+
+From source, on Linux:
+
 ```sh
 pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt  # Blender, Linux x86-64
 python tools/prototype/export.py   # the forge's models, into generated/models

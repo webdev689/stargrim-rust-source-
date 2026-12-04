@@ -11,6 +11,7 @@ Where things are. Each system's note links its own code ([[Systems]]).
 | Path | What it holds |
 |---|---|
 | `crates/game` | The game on Bevy; its program is `stargrim` ([[Game]]) |
+| `crates/launcher` | The Windows launcher, `Stargrim.exe`: brings the game up to the newest release, then starts it ([[Client]]) |
 | `crates/xtask` | The repository's own checks and chores, run as `cargo xtask <command>` ([[Checks]]) |
 | `tools/claude-toolkit` | The Claude Code kit: plugins, hooks, workers ([[Toolkit]]) |
 | `tools/forge` | No Shores' forge, kept as shipped ([[Forge]]) |

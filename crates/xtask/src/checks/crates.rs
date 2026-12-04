@@ -12,6 +12,8 @@ pub struct CrateRule {
 pub const CRATES: &[CrateRule] = &[
     // the game: Bevy, and nothing of the workspace's tools
     CrateRule { name: "game", workspace: &[], outside: &["bevy"] },
+    // the Windows client's launcher: GitHub's releases over HTTPS, their JSON and their digests
+    CrateRule { name: "launcher", workspace: &[], outside: &["serde_json", "sha2", "ureq"] },
     CrateRule { name: "xtask", workspace: &["*"], outside: &["*"] },
 ];
 

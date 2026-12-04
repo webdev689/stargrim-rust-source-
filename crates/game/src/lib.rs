@@ -12,9 +12,12 @@ use bevy::diagnostic::{FrameTimeDiagnosticsPlugin, LogDiagnosticsPlugin};
 use bevy::prelude::*;
 use bevy::render::diagnostic::RenderDiagnosticsPlugin;
 
-/// Where the forge writes the models the game loads (`tools/prototype/export.py`), from this crate's folder: they are
-/// generated, so they live outside git.
-const GENERATED: &str = "../../generated";
+/// Where the forge's models are (`tools/prototype/export.py`), from the folder Bevy loads from. Under `cargo run`
+/// that is this crate's, and the models are the checkout's `generated/`, outside git; an installed build runs
+/// without cargo, from its own folder, and carries them beside it.
+fn generated() -> &'static str {
+    if std::env::var_os("CARGO_MANIFEST_DIR").is_some() { "../../generated" } else { "generated" }
+}
 /// Set in the environment, the game logs its frame time each second, and each render pass's time on the GPU where the
 /// driver offers timestamps.
 pub const PERF: &str = "STARGRIM_PERF";
@@ -28,7 +31,7 @@ pub fn app() -> App {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: Some(window), ..default() })
-            .set(AssetPlugin { file_path: GENERATED.to_owned(), ..default() }),
+            .set(AssetPlugin { file_path: generated().to_owned(), ..default() }),
     )
     .add_plugins((stage::StagePlugin, player::PlayerPlugin, viewmodel::ViewmodelPlugin, figures::FiguresPlugin));
     steady(&mut app);

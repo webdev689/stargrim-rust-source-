@@ -32,5 +32,6 @@ code:
 | `cargo xtask repo` | Only the repo checks, in about a second |
 | `cargo test -p <crate>` | One crate's tests; `cargo nextest run --workspace` runs every crate's at once, once installed |
 | `cargo run -p game` | The game ([[Game]]) |
+| `cargo run -p launcher` | The launcher: fetches the newest released build for this system, then starts it ([[Client]]) |
 | `python tools/prototype/export.py` | The forge's models for the game, into `generated/models/`, in Blender's Python ([[Forge]]) |
 | `python tools/prototype/render.py --out <folder>` | The forge's pictures of the prototype; `sheet.py` lays them out ([[Forge]]) |
