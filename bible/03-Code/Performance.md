@@ -22,6 +22,7 @@ without a number first: the game's own readout below, or a timed run ([[Testing]
   (`cargo-lock.sh`, [[Toolkit]]), since builds side by side across worktrees filled the disk and starved the CPU.
 - **CI in two parts**, side by side ([[Checks]]): the lints check Bevy and the tests compile it, so one runner would
   build it twice in a row. The tests run through cargo-nextest, every crate's at once, each in a process of its own.
+  Only `main` saves its build to the cache, so pull requests' builds of Bevy do not push it out.
 - **The frame readout**: `STARGRIM_PERF=1 cargo run -p game` logs the frame time and frames a second each second, and
   each render pass's time on the GPU where the driver offers timestamps (Vulkan and DX12).
 - **A frame counts for at most 0.1 s**, so a stall does not carry the player across the deck in one step.
@@ -35,7 +36,8 @@ Each of these comes over once the game has what it needs; until then it is not b
 
 | Once | What comes |
 |---|---|
-| The tests take ten minutes to build in CI | They build once into a nextest archive, shared over two runners (`cargo xtask check rust archive` and `check rust 1/2` are ready) |
+| The tests take ten minutes to build in CI | They build once into a nextest archive, shared over two runners, as No Shores' xtask and CI do |
+| There are more colour schemes or figures | One mesh for each figure, its colours set in the game, rather than a copy of the meshes for each scheme |
 | There are levels | Budgets as tests: a headless app counts the meshes and triangles each view draws, never milliseconds, as CI has no GPU |
 | The forge makes props and levels | Triangle budgets in the export. The glTF stays uncompressed: Bevy reads none of Draco, mesh quantisation or meshopt |
 | There are outdoor levels | Levels of detail with a dithered crossfade (`VisibilityRange`) |

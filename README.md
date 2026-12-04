@@ -16,7 +16,7 @@ Rust is pinned in `rust-toolchain.toml`; `rustup` installs it on first use. On L
 ## Play the prototype
 
 ```sh
-pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt   # Blender, Python 3.13
+pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt  # Blender, Linux x86-64
 python tools/prototype/export.py   # the forge's models, into generated/models
 cargo run -p game                  # click to look, W A S D to walk, hold the right button to aim
 ```

@@ -7,10 +7,10 @@ use bevy::prelude::*;
 use crate::figures::AHEAD;
 use crate::viewmodel::VIEWMODEL_LAYER;
 
-/// Blender's sun strength (W/m²) to lux, and a lamp's watts to lumens, at the exposure Bevy calibrated to Blender's
-/// (`Exposure::BLENDER`, its camera's default).
+/// Blender's sun strength (W/m²) to lux, and a lamp's watts to lumens, as Blender's glTF export and Bevy's import
+/// carry them, at the exposure Bevy calibrated to Blender's (`Exposure::BLENDER`, its camera's default).
 const LUX_PER_SUN_WATT: f32 = 683.0;
-const LUMENS_PER_LAMP_WATT: f32 = 683.0 / (4.0 * std::f32::consts::PI);
+const LUMENS_PER_LAMP_WATT: f32 = 683.0;
 /// Bevy's emission is in nits: Blender's strength 1 is white at that exposure (as `export.py`'s NITS_PER_STRENGTH).
 const NITS_PER_STRENGTH: f32 = 998.0;
 
@@ -168,6 +168,14 @@ mod tests {
         assert_eq!(band.rotation, crate_place(each).rotation);
         assert!((band.translation.y - each.side * 0.75).abs() < 1e-6);
         assert!(band.scale.x > each.side && band.scale.z > each.side, "a hair wider than the crate");
+    }
+
+    #[test]
+    fn a_blender_lamp_watt_is_the_lumens_its_gltf_export_carries_into_bevy() {
+        // Blender's glTF export writes a lamp's watts as candela, W / 4π · 683; Bevy's import reads candela as
+        // lumens, · 4π
+        let candela = 683.0 / (4.0 * std::f32::consts::PI);
+        assert!((candela * 4.0 * std::f32::consts::PI - LUMENS_PER_LAMP_WATT).abs() < 1e-3);
     }
 
     #[test]

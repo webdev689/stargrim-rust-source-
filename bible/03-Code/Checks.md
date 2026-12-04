@@ -10,10 +10,9 @@ code:
 the repo checks, then `cargo fmt --check`, then clippy with warnings denied, then every test (with cargo-nextest where
 it is installed, else `cargo test --workspace`). `cargo xtask repo` runs only the repo checks.
 
-The parts: `cargo xtask check rest` (the repo checks, formatting and lints) and `cargo xtask check rust` (the tests);
-`check rust 1/2` runs that share of the tests with cargo-nextest, and `check rust archive <file>` builds them all into
-a nextest archive a share can run from. CI runs `rest` and `rust` side by side, each on a runner of its own, and a
-last job, `check`, passes only when both did ([[Performance]]).
+The parts: `cargo xtask check rest` (the repo checks, formatting and lints) and `cargo xtask check rust` (the tests).
+CI runs them side by side, each on a runner of its own, and a last job, `check`, passes only when both did
+([[Performance]]).
 
 ## The repo checks
 

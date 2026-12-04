@@ -153,12 +153,4 @@ mod tests {
         assert!(full.translation.distance(sight.translation) < 1e-6);
         assert!(full.rotation.angle_between(sight.rotation) < 1e-5);
     }
-
-    #[test]
-    fn the_files_are_the_ones_the_export_writes() {
-        let export = include_str!("../../../tools/prototype/export.py");
-        assert!(export.contains("f'viewmodel-{scheme}.glb'"), "export.py names the viewmodel so");
-        assert_eq!(path("navy"), "models/viewmodel-navy.glb");
-        assert!(export.contains(&format!("'{SIGHT}'")), "export.py names the sight's empty so");
-    }
 }

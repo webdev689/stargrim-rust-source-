@@ -10,6 +10,6 @@ A comment does not point into the bible: the note links to the code, not the oth
 **Why.** DFO Online's source comments hold 3,860 distinct all-caps tags, and sweeping history back out of them took
 its own tool and more than a hundred commits.
 
-**Checked by.** The comments check, on every Rust and Python file and every script but in the Claude Code kit and No
-Shores' forge, kept as shipped ([[Checks]]); it also refuses a note named in a comment and a line past 120
-characters. Lines inside a doc comment's code example do not count toward the eight.
+**Checked by.** The comments check, on every Rust and Python file but in the Claude Code kit and No Shores' forge,
+kept as shipped ([[Checks]]); it also refuses a note named in a comment and a line past 120 characters. Lines inside
+a doc comment's code example do not count toward the eight.

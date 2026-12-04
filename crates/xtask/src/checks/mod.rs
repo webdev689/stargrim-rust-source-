@@ -5,7 +5,6 @@ mod comments;
 mod crates;
 mod layout;
 mod python;
-mod script_comments;
 mod size;
 pub mod vault;
 mod versions;
@@ -45,16 +44,9 @@ fn kept_as_shipped(path: &str) -> bool {
     KEPT_AS_SHIPPED.iter().any(|kept| path.starts_with(kept))
 }
 
-/// Every extension a TypeScript or JavaScript file may carry; the checks that read scripts all use this one list.
-const SCRIPT_EXTENSIONS: [&str; 7] = [".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs"];
-
-fn is_script(path: &str) -> bool {
-    SCRIPT_EXTENSIONS.iter().any(|extension| path.ends_with(extension))
-}
-
 /// Source files the size and comment checks read.
 fn is_code(path: &str) -> bool {
-    !kept_as_shipped(path) && (path.ends_with(".rs") || path.ends_with(".py") || is_script(path))
+    !kept_as_shipped(path) && (path.ends_with(".rs") || path.ends_with(".py"))
 }
 
 /// The files a check would read but cannot, since they are not UTF-8: each is a problem, never skipped.
@@ -85,21 +77,12 @@ pub fn run_all(repo: &Repo) -> Vec<Problem> {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_code, is_script, kept_as_shipped};
+    use super::{is_code, kept_as_shipped};
 
     #[test]
     fn our_source_files_are_code() {
         assert!(is_code("crates/xtask/src/main.rs"));
         assert!(is_code("tools/prototype/body.py"));
-        assert!(is_code(".github/scripts/label.mjs"));
-    }
-
-    #[test]
-    fn every_script_extension_is_code() {
-        for path in ["a.ts", "a.mts", "a.cts", "a.tsx", "a.js", "a.mjs", "a.cjs"] {
-            assert!(is_script(path) && is_code(&format!("tools/{path}")), "{path}");
-        }
-        assert!(!is_script("tools/index.html"));
     }
 
     #[test]

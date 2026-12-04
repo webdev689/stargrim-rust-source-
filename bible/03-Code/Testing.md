@@ -14,9 +14,8 @@ request's head; before a push, what [[Making a Change]] (step 5) names runs. `ca
 - **A Bevy system** is tested in a headless `App`: `MinimalPlugins`, the resources the system reads inserted by hand,
   and `TimeUpdateStrategy::ManualDuration` so each `update` is a frame of a known length
   (`crates/game/src/player.rs` holds one).
-- **What the game reads from the forge** is held to the forge's own text: a Rust test reads `tools/prototype/export.py`
-  with `include_str!` and checks the file names and empties the game loads are the ones it writes, so the two cannot
-  drift apart unseen.
+- **What the game reads from the forge** is not pinned by a test reading the forge's text: the game logs each model
+  it cannot load and a viewmodel without its `sight`.
 - **Drawing** is checked by running the game; the pure parts around it (places, angles, units, easing) are
   unit-tested.
 

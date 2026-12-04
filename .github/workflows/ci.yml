@@ -27,15 +27,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # the token stays out of .git/config while dependencies' build scripts run
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       # Bevy's window builds against these (bible/03-Code/Toolchain.md)
       - name: Install the libraries the game builds against
         run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libwayland-dev libxkbcommon-dev
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        # only main saves its build: Bevy's runs to gigabytes, and a cache from each pull request would push main's out
+        # of the repository's ten
         with:
           key: ${{ matrix.part }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo-nextest, which runs every crate's tests at once, each in a process of its own, as its release built it,
       # checked against its hash.
       - name: Install cargo-nextest
