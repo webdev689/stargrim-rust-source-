@@ -140,6 +140,8 @@ tmp=$(mktemp -d) && curl -fsSL -o "$tmp/rtk.tgz" \
   && echo "$rtk_sum  $tmp/rtk.tgz" | sha256sum -c --quiet - && tar -xzf "$tmp/rtk.tgz" -C "$tmp" rtk \
   && mkdir -p ~/.local/bin && install -m 755 "$tmp/rtk" ~/.local/bin/rtk && rm -rf "$tmp" \
   && rtk init -g --auto-patch
+# One cargo build at a time on the machine: the kit's cargo (cargo-lock.sh) in ~/.local/bin, ahead of ~/.cargo/bin.
+mkdir -p ~/.local/bin && install -m 755 "$KIT_DIR/cargo-lock.sh" ~/.local/bin/cargo
 mkdir -p ~/.config/rtk && cat > ~/.config/rtk/config.toml <<'EOF'
 # Code reads, searches and diffs pass through untouched; only status/log/ls noise is compacted.
 # find stays exact too: rtk's find silently skipped .worktrees/, out/ and .serena/, so a search could miss files.

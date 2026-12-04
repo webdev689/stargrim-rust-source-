@@ -1,5 +1,4 @@
-use super::script_comments::script_comments;
-use super::{Problem, is_script};
+use super::Problem;
 
 /// A comment says why in at most this many lines. Lines inside a doc comment's code example do not count.
 pub const MAX_COMMENT_LINES: usize = 8;
@@ -195,7 +194,11 @@ fn skip_string(chars: &[char], start: usize) -> (usize, usize) {
     let mut crossed = 0;
     while position < chars.len() {
         match chars[position] {
-            '\\' => position += 1,
+            // an escaped newline continues the string on the next line
+            '\\' => {
+                position += 1;
+                crossed += usize::from(chars.get(position) == Some(&'\n'));
+            }
             '\n' => crossed += 1,
             '"' => return (position + 1, crossed),
             _ => {}
@@ -436,13 +439,7 @@ fn has_ticket_tag(words: &str) -> bool {
 pub fn check(sources: &[(String, String)]) -> Vec<Problem> {
     let mut problems = Vec::new();
     for (path, text) in sources {
-        let comments = if path.ends_with(".py") {
-            python_comments(text)
-        } else if is_script(path) {
-            script_comments(text)
-        } else {
-            rust_comments(text)
-        };
+        let comments = if path.ends_with(".py") { python_comments(text) } else { rust_comments(text) };
         let source_lines: Vec<&str> = text.lines().collect();
         for comment in comments {
             let mut in_example = false;

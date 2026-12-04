@@ -71,15 +71,6 @@ fn history_inside_an_example_is_still_a_problem() {
 }
 
 #[test]
-fn every_script_extension_is_read_as_a_script() {
-    let text = "const page = `\n// see #1674\n`;\n";
-    assert_eq!(problems_in("crates/core/src/lib.rs", text).len(), 1);
-    for path in ["tools/a.mts", "tools/a.cts", "tools/a.tsx", "tools/a.mjs", "tools/a.cjs"] {
-        assert!(problems_in(path, text).is_empty(), "{path}");
-    }
-}
-
-#[test]
 fn a_comment_that_links_or_names_a_note_is_a_problem() {
     let cases = [
         "// as [[Movement]] says, the ship turns\n",
@@ -213,4 +204,10 @@ fn a_comment_line_past_the_width_is_refused_unless_it_cannot_wrap() {
 fn a_wide_line_inside_a_comment_s_example_is_left() {
     let text = format!("/// ```\n/// let x = \"{}\";\n/// ```\nfn walk() {{}}\n", "y".repeat(120));
     assert!(problems_in("crates/core/src/walk.rs", &text).is_empty());
+}
+
+#[test]
+fn a_comment_after_a_string_continued_across_lines_keeps_its_line() {
+    let text = "let long = \"one \\\n    two\";\n// after\n";
+    assert_eq!(rust_comments(text)[0].lines[0].0, 3);
 }

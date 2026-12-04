@@ -4,9 +4,10 @@ type: index
 # Rules
 
 Ten rules, carried over from No Shores with its structure
-([[The Repo Is Public and Carries No Shores' Tooling and Structure]]). Each is in force everywhere from the first
-commit: no baselines, no ratchets, no list of exceptions waiting to shrink. Most are checked by `cargo xtask check`
-([[Checks]]); the rest are held in review. A new rule needs the owner's agreement.
+([[The Repo Is Public and Carries No Shores' Tooling and Structure]]); each rule's Why gives what DFO Online, the
+game before No Shores, taught. Each is in force everywhere from the first commit: no baselines, no ratchets, no list
+of exceptions waiting to shrink. Most are checked by `cargo xtask check` ([[Checks]]); the rest are held in review.
+A new rule needs the owner's agreement.
 
 | Rule | In short | Checked by |
 |---|---|---|

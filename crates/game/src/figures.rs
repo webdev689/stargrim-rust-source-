@@ -49,15 +49,4 @@ mod tests {
         assert_eq!(standing(0).translation.x, -standing(2).translation.x);
         assert!(standing(0).translation.x < 0.0, "the first on the left");
     }
-
-    #[test]
-    fn the_schemes_and_files_are_the_ones_the_forge_makes() {
-        let export = include_str!("../../../tools/prototype/export.py");
-        let vanguard = include_str!("../../../tools/prototype/vanguard.py");
-        assert!(export.contains("f'vanguard-{scheme}.glb'"), "export.py names a figure so");
-        for scheme in SCHEMES {
-            assert!(vanguard.contains(&format!("'{scheme}':")), "vanguard.py has the scheme {scheme}");
-        }
-        assert_eq!(path("slate"), "models/vanguard-slate.glb");
-    }
 }

@@ -81,10 +81,6 @@ fn a_symbol_is_found_where_each_language_defines_it() {
     for symbol in ["boost", "Idle", "WARP", "Engine", "Burst", "Drift", "fuel", "fire"] {
         assert!(holds_symbol("crates/core/src/engine.rs", rust, symbol), "{symbol}");
     }
-    let script = "export async function boost() {}\nexport const WARP = 1;\nexport interface Idle {\n  readonly fuel?: number;\n}\nclass Ship {\n  private aim(panel: (to: number) => void): this {\n    return this;\n  }\n  get heading(): number {\n    return 0;\n  }\n  static launch<T>(\n    ship: T,\n  ) {}\n}\n";
-    for symbol in ["boost", "WARP", "Idle", "fuel", "aim", "heading", "launch"] {
-        assert!(holds_symbol("tools/engine.ts", script, symbol), "{symbol}");
-    }
     let python = "def boost():\n    pass\nclass Idle:\n    fuel = 1\nWARP: int = 2\n";
     for symbol in ["boost", "Idle", "fuel", "WARP"] {
         assert!(holds_symbol("tools/engine.py", python, symbol), "{symbol}");
@@ -97,10 +93,6 @@ fn a_symbol_only_imported_called_or_commented_on_is_not_defined() {
     let rust = "use crate::engine::{\n    boost,\n    Idle,\n};\n// WARP is the ship's.\nfn ship() {\n    boost();\n    let fuel = Idle::new();\n}\n";
     for symbol in ["boost", "Idle", "WARP", "new"] {
         assert!(!holds_symbol("crates/core/src/ship.rs", rust, symbol), "{symbol}");
-    }
-    let script = "import {\n  boost,\n  type Idle,\n} from './engine.ts';\nimport { WARP } from './warp.ts';\nexport { fuel } from './fuel.ts';\n/** aim is the panel's. */\ntest('a ship', () => {\n  boost(1);\n});\n";
-    for symbol in ["boost", "Idle", "WARP", "fuel", "aim", "test"] {
-        assert!(!holds_symbol("tools/ship.ts", script, symbol), "{symbol}");
     }
     let python = "from engine import (\n    boost,\n    Idle,\n)\nimport warp  # fuel\nboost()\n";
     for symbol in ["boost", "Idle", "warp", "fuel"] {

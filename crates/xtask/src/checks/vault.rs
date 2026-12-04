@@ -1,5 +1,5 @@
+use super::Problem;
 use super::comments::{overlong, too_wide};
-use super::{Problem, is_script};
 
 /// Where the Obsidian vault lives in the repository.
 pub const VAULT_ROOT: &str = "bible/";
@@ -88,14 +88,10 @@ fn contains_word(text: &str, word: &str) -> bool {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Language {
     Rust,
-    Script,
     Python,
 }
 
 fn language_of(path: &str) -> Option<Language> {
-    if is_script(path) {
-        return Some(Language::Script);
-    }
     match path.rsplit_once('.').map(|(_, extension)| extension) {
         Some("rs") => Some(Language::Rust),
         Some("py") => Some(Language::Python),
@@ -135,11 +131,6 @@ fn defining_lines(source: &str, language: Language) -> Vec<String> {
         let begins = !continued
             && match language {
                 Language::Rust => strip_visibility(start).starts_with("use "),
-                Language::Script => {
-                    let exported = start.strip_prefix("export").map(str::trim_start);
-                    opens("import")
-                        || exported.is_some_and(|after| after.starts_with(['{', '*']) || after.starts_with("type {"))
-                }
                 Language::Python => opens("import") || opens("from") && start.contains(" import "),
             };
         if !continued && !begins {
@@ -149,10 +140,6 @@ fn defining_lines(source: &str, language: Language) -> Vec<String> {
         lines.push(String::new());
         continued = match language {
             Language::Rust => !line.contains(';'),
-            Language::Script => {
-                let side_effect = begins && (start.starts_with("import '") || start.starts_with("import \""));
-                !(side_effect || line.contains(';') || line.contains("from '") || line.contains("from \""))
-            }
             Language::Python if begins => line.contains('(') && !line.contains(')'),
             Language::Python => !line.contains(')'),
         };
@@ -170,38 +157,10 @@ fn strip_visibility(line: &str) -> &str {
     if after.starts_with(char::is_whitespace) { after.trim_start() } else { line }
 }
 
-/// A script's line without the words that may come before a member's or a declaration's name.
-fn strip_modifiers(line: &str) -> &str {
-    const MODIFIERS: [&str; 12] = [
-        "export",
-        "public",
-        "private",
-        "protected",
-        "static",
-        "readonly",
-        "async",
-        "get",
-        "set",
-        "override",
-        "abstract",
-        "declare",
-    ];
-    let mut rest = line;
-    while let Some(after) =
-        MODIFIERS.iter().find_map(|word| rest.strip_prefix(word).filter(|after| after.starts_with(char::is_whitespace)))
-    {
-        rest = after.trim_start();
-    }
-    rest.strip_prefix('*').unwrap_or(rest)
-}
-
 /// The keywords that define the name after them.
 fn keywords(language: Language) -> &'static [&'static str] {
     match language {
         Language::Rust => &["fn", "struct", "enum", "trait", "type", "const", "static", "mod", "union", "macro_rules!"],
-        Language::Script => {
-            &["function", "function*", "class", "interface", "type", "const", "let", "var", "enum", "namespace"]
-        }
         Language::Python => &["def", "class"],
     }
 }
@@ -227,7 +186,6 @@ fn starts_defining(line: &str, symbol: &str, language: Language) -> bool {
     let start = line.trim_start();
     let start = match language {
         Language::Rust => strip_visibility(start),
-        Language::Script => strip_modifiers(start),
         Language::Python => start,
     };
     let Some(after) = start.strip_prefix(symbol).filter(|after| !after.starts_with(is_name_char)) else {
@@ -243,39 +201,18 @@ fn starts_defining(line: &str, symbol: &str, language: Language) -> bool {
                 || gives(after)
                 || after.starts_with('(') && line.trim_end().ends_with("),")
         }
-        Language::Script => {
-            let member = after.strip_prefix(['?', '!']).unwrap_or(after).trim_start();
-            member.is_empty() || member.starts_with([':', ',', ';']) || gives(member) || defines_method(after)
-        }
         Language::Python => after.starts_with(':') || gives(after),
     }
 }
 
-/// Whether what follows a name opens a method's definition: its parameters, and a body or a type before it, or a
-/// parameter list that goes on below.
-fn defines_method(after: &str) -> bool {
-    let after = match after.strip_prefix('<') {
-        Some(_) => after.rfind(">(").map_or(after, |at| &after[at + 1..]),
-        None => after,
-    };
-    let Some(parameters) = after.strip_prefix('(') else { return false };
-    let line = parameters.trim_end();
-    line.is_empty()
-        || line.ends_with('{')
-            && line.match_indices(')').any(|(at, _)| {
-                let rest = line[at + 1..].trim_start();
-                rest == "{" || rest.starts_with(':')
-            })
-}
-
-/// Whether `source`, a file at `path`, holds `symbol`: defined there for Rust, scripts and Python, named anywhere
+/// Whether `source`, a file at `path`, holds `symbol`: defined there for Rust and Python, named anywhere
 /// else. A Rust field or variant is defined only in its type's body.
 fn holds_symbol(path: &str, source: &str, symbol: &str) -> bool {
     let Some(language) = language_of(path) else { return contains_word(source, symbol) };
     let lines = defining_lines(source, language);
     let bodies = match language {
         Language::Rust => in_type_bodies(source),
-        Language::Script | Language::Python => vec![true; lines.len()],
+        Language::Python => vec![true; lines.len()],
     };
     lines.iter().zip(bodies).any(|(line, in_body)| {
         after_keyword(line, symbol, language) || in_body && starts_defining(line, symbol, language)

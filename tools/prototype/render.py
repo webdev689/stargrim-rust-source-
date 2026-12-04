@@ -3,8 +3,8 @@ first-person hands, shot in third and first person to judge the look.
 
 Run in Blender's Python (bpy as a module) from anywhere:
 
-    python tools/prototype/render.py --out shots/ --scheme navy [--samples 48] [--only tp_front,vm_hip]
-    python tools/prototype/sheet.py shots/ stargrim_navy.jpg "Stargrim prototype (navy)"
+    python tools/prototype/render.py --out generated/shots --scheme navy [--samples 48] [--only tp_front,vm_hip]
+    python tools/prototype/sheet.py generated/shots generated/navy.jpg "Stargrim prototype (navy)"
 """
 import argparse
 import os

@@ -1,8 +1,9 @@
 ---
 type: system
-status: prototype
+status: live
 code:
   - crates/game/src/lib.rs#app
+  - crates/game/src/lib.rs#LONGEST_FRAME
   - crates/game/src/stage.rs#CRATES
   - crates/game/src/player.rs#EYE_HEIGHT
   - crates/game/src/player.rs#projection
@@ -32,12 +33,14 @@ and look around in ([[Claude Sets Up the Repo]]).
   see-through ([[The Sight Is See-Through]]): the export marks it blended, so the world drawn first shows through.
 - **The figures**: the Vanguard set in its three colour schemes, standing at low ready ahead of first person.
 - Both cameras see through the forge's first-person lens and tone-map as Blender does (AgX).
+- A frame counts for at most a tenth of a second, so a stall does not carry the player across the deck.
 
 ## Running it
 
 1. Make the models once, and again whenever the forge changes: `python tools/prototype/export.py`, in Blender's
    Python ([[Forge]]). They go to `generated/models/`.
 2. `cargo run -p game`. Without the models the stage still runs, and the log names each file it could not load.
+   `STARGRIM_PERF=1 cargo run -p game` also logs the frame time each second ([[Performance]]).
 
 Building it on Linux needs the Wayland and keyboard libraries (`libwayland-dev`, `libxkbcommon-dev`) and `pkg-config`
 ([[Toolchain]]).
@@ -47,6 +50,7 @@ Building it on Linux needs the Wayland and keyboard libraries (`libwayland-dev`,
 - One stage and no rules: nothing to shoot, no other player.
 - The figures stand still: the forge does not write skeletons or animations yet.
 - The deck is one flat colour; the forge's panel grid is a Blender pattern, not yet a texture.
-- The stage reads darker than the forge's pictures: Bevy's lamps are small spheres standing in for Blender's broad
-  area lights, and there is no lamp by the eye as the forge's first-person shots have.
+- The stage reads darker than the forge's pictures. Its lamps are in the units Blender's glTF export and Bevy's import
+  agree on, but they are small spheres shining all round, standing in for Blender's broad area lights, which shine
+  only ahead; and there is no lamp by the eye as the forge's first-person shots have.
 - The game finds the models from its own folder (`crates/game`), so it runs from a checkout, through `cargo run`.

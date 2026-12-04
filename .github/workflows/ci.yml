@@ -15,18 +15,57 @@ permissions:
   contents: read
 
 jobs:
-  # Everything `cargo xtask check` runs: the repo checks, formatting, lints and every test. Its last line names the
-  # commit it checked and the verdict.
-  check:
+  # `cargo xtask check` in its two parts, side by side, each on a runner of its own: `rest` (the repo checks,
+  # formatting and lints) and `rust` (every test). Lints check Bevy and tests compile it, so one runner would build it
+  # twice in a row; every part runs to its end, so one run shows each part's failures.
+  part:
+    name: check (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rest, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # the token stays out of .git/config while dependencies' build scripts run
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       # Bevy's window builds against these (bible/03-Code/Toolchain.md)
       - name: Install the libraries the game builds against
         run: sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libwayland-dev libxkbcommon-dev
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: cargo xtask check
-        run: cargo xtask check
+        # only main saves its build: Bevy's runs to gigabytes, and a cache from each pull request would push main's out
+        # of the repository's ten
+        with:
+          key: ${{ matrix.part }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # cargo-nextest, which runs every crate's tests at once, each in a process of its own, as its release built it,
+      # checked against its hash.
+      - name: Install cargo-nextest
+        if: matrix.part == 'rust'
+        run: |
+          set -euo pipefail
+          release="cargo-nextest-0.9.152"
+          curl -sSfLo "$RUNNER_TEMP/nextest.tar.gz" \
+            "https://github.com/nextest-rs/nextest/releases/download/$release/$release-x86_64-unknown-linux-gnu.tar.gz"
+          echo "d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a  $RUNNER_TEMP/nextest.tar.gz" | sha256sum -c --quiet -
+          tar -xzf "$RUNNER_TEMP/nextest.tar.gz" -C "$HOME/.cargo/bin"
+      - name: cargo xtask check ${{ matrix.part }}
+        run: cargo xtask check ${{ matrix.part }}
+
+  # One check that passes only when every part did, so a rule on `main` can require it by one name.
+  check:
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          PARTS: ${{ needs.part.result }}
+        run: |
+          echo "the parts: $PARTS"
+          [ "$PARTS" = success ]

@@ -1,4 +1,4 @@
-use super::{Problem, SCRIPT_EXTENSIONS};
+use super::Problem;
 
 /// The most lines a source file may hold. A file that needs more is two modules.
 pub const MAX_LINES: usize = 600;
@@ -6,17 +6,13 @@ pub const MAX_LINES: usize = 600;
 pub const MAX_TEST_LINES: usize = 800;
 
 /// A test file as the repo names them: Rust's `tests/` and `_tests.rs`, Python's `test_*.py` (pytest's other name,
-/// `*_test.py`, too), and a script's `.test.` before any of the extensions the checks read.
+/// `*_test.py`, too).
 fn is_test_file(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
-    let script = SCRIPT_EXTENSIONS
-        .iter()
-        .any(|extension| name.strip_suffix(extension).is_some_and(|stem| stem.ends_with(".test")));
     path.contains("/tests/")
         || path.ends_with("_tests.rs")
         || (name.starts_with("test_") && name.ends_with(".py"))
         || name.ends_with("_test.py")
-        || script
 }
 
 pub fn check(sources: &[(String, String)]) -> Vec<Problem> {
@@ -65,11 +61,15 @@ mod tests {
 
     #[test]
     fn every_kind_of_test_file_the_repo_names_gets_the_test_limit_and_nothing_else_does() {
-        for path in ["tools/prototype/test_mesh.py", "tools/prototype/pages.test.mjs", "tools/prototype/a.test.ts"] {
+        for path in [
+            "tools/prototype/test_mesh.py",
+            "tools/mesh_test.py",
+            "crates/game/src/a_tests.rs",
+            "crates/game/tests/a.rs",
+        ] {
             assert!(check(&[source(path, MAX_TEST_LINES)]).is_empty(), "{path}");
         }
-        for path in ["tools/prototype/mesh.py", "tools/testStyles.mjs", "tools/prototype/latest.ts", "tools/a.test.py"]
-        {
+        for path in ["tools/prototype/mesh.py", "tools/a.test.py", "crates/game/src/latest.rs"] {
             assert_eq!(check(&[source(path, MAX_LINES + 1)]).len(), 1, "{path}");
         }
     }
