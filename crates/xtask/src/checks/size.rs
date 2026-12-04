@@ -65,10 +65,11 @@ mod tests {
 
     #[test]
     fn every_kind_of_test_file_the_repo_names_gets_the_test_limit_and_nothing_else_does() {
-        for path in ["tools/forge/test_mesh.py", "tools/forge/pages.test.mjs", "tools/forge/a.test.ts"] {
+        for path in ["tools/prototype/test_mesh.py", "tools/prototype/pages.test.mjs", "tools/prototype/a.test.ts"] {
             assert!(check(&[source(path, MAX_TEST_LINES)]).is_empty(), "{path}");
         }
-        for path in ["tools/forge/mesh.py", "tools/testStyles.mjs", "tools/forge/latest.ts", "tools/a.test.py"] {
+        for path in ["tools/prototype/mesh.py", "tools/testStyles.mjs", "tools/prototype/latest.ts", "tools/a.test.py"]
+        {
             assert_eq!(check(&[source(path, MAX_LINES + 1)]).len(), 1, "{path}");
         }
     }

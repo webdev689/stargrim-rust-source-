@@ -9,6 +9,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
+- #1 The forge, kept as No Shores ships it, and the prototype on it
+
 ## Built
 
 - The repository's structure, carried over from No Shores
@@ -17,10 +19,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Next
 
-- **The forge** ([[The Forge Comes to This Repo, Stays Python and Makes 3D Models]]): No Shores' forge modules the
-  prototype loads, its data files, and the prototype that renders the armour set and the carbine with No Shores'
-  first-person hands ([[The Hands Are No Shores' Own First-Person Hands]]). 24 of its modules pass 600 lines: it
-  needs the owner's yes to be kept as shipped, as No Shores keeps it, or it is split first.
 - **The game's first crate** on Bevy ([[Stargrim Is Completely Rust, on Bevy]]).
-- The prototype's rough spots: the chest plate follows the body's muscles and the suit shows through it in places;
-  the pauldrons are open underneath.
+- **The forge's models**: glTF out of the forge for the game to load ([[Forge]]).
+- The forge's makers load one another at start; trimming that to what Stargrim uses, and the prototype's rough spots,
+  are in the forge note's limits ([[Forge]]).

@@ -23,8 +23,8 @@ a nextest archive a share can run from.
 | vault | A wikilink to no note, a missing `code:` path or symbol, a long line ([[Notes Say How It Works Now]]) |
 | python | Python under `tools/` that does not compile or reads an undefined name ([[Short Branches, Green Main]]) |
 
-The Claude Code kit (`tools/claude-toolkit/`) is kept as it is shipped: the size, comments and python checks skip it
-([[Toolkit]]).
+The Claude Code kit (`tools/claude-toolkit/`) and No Shores' forge (`tools/forge/`) are kept as they are shipped: the
+size, comments and python checks skip them ([[Toolkit]], [[Forge]]).
 
 `cargo xtask decisions [base]` maps the files changed against `base` (by default `origin/main`) through each system
 note's `code:` to the decisions that note links, and prints them ([[Recording a Decision]]).
