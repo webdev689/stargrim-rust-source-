@@ -9,27 +9,28 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
-- #1 The forge, kept as No Shores ships it, and the prototype on it
-- #2 The game opens on Bevy, walking the forge's prototype in first person
-- #3 The bible set up, the code audited, and No Shores' performance lessons brought over
+None.
 
 ## Built
 
 - The repository's structure, carried over from No Shores
   ([[The Repo Is Public and Carries No Shores' Tooling and Structure]]): the Cargo workspace with `cargo xtask` and
-  its checks ([[Checks]]), CI, the Claude Code kit ([[Toolkit]]) and this vault.
+  its checks ([[Checks]]), CI in two parts, the Claude Code kit ([[Toolkit]]) and this vault.
+- The forge and its prototype, exported as models for the game ([[Forge]]).
+- The game on Bevy: the prototype's stage walked in first person, the sight see-through ([[Game]]).
+- What came over from No Shores' performance work, and what waits for the game to need it ([[Performance]]).
 
 ## Not yet seen, heard or played
 
 Sessions test offline and picture headless, on a software renderer, so these wait on a real GPU and a hand:
 
-- **The game (#2)**: seen only in headless pictures. Walking, looking and the sight are unplayed by hand, and its
+- **The game**: seen only in headless pictures. Walking, looking and the sight are unplayed by hand, and its
   frame rate on a real GPU is unmeasured (`STARGRIM_PERF=1`, [[Performance]]).
 
 ## Next
 
-- **Merging**: #1, then #2, then #3. A Claude session's merge was refused by its permission check, so the owner
-  merges them or allows the session to.
+- **Merged branches**: `ccr-5b39922f-t2acme`, `game/bevy` and `setup/audit` are merged but still on GitHub; a
+  Claude session's delete of them was refused by its permission check, so the owner deletes them.
 - **The repository's own tools**: the session log, three checks, a rule and the licence wait on the owner
   ([[Open Questions]]).
 - **Playing together** waits on the owner ([[Open Questions]]): whether a friend's computer hosts or our server does
