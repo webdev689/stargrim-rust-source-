@@ -4,10 +4,21 @@ members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.97.1"
 publish = false
 
 [workspace.dependencies]
+# The 3D engine without its audio, gamepads or UI, which nothing uses yet: each brings system libraries to build.
+bevy = { version = "0.20.1", default-features = false, features = [
+    "default_app",
+    "3d_bevy_render",
+    "scene",
+    "std",
+    "multi_threaded",
+    "bevy_winit",
+    "x11",
+    "wayland",
+] }
 serde_json = "1.0.154"
 
 [workspace.lints.rust]

@@ -13,7 +13,16 @@ cargo xtask check   # everything CI runs
 cargo xtask repo    # only the repo checks
 ```
 
-Rust is pinned in `rust-toolchain.toml`; `rustup` installs it on first use.
+Rust is pinned in `rust-toolchain.toml`; `rustup` installs it on first use. On Linux the game builds against
+`pkg-config`, `libwayland-dev` and `libxkbcommon-dev`.
+
+## Play the prototype
+
+```sh
+pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt   # Blender, Python 3.13
+python tools/prototype/export.py   # the forge's models, into generated/models
+cargo run -p game                  # click to look, W A S D to walk, hold the right button to aim
+```
 
 ## The bible
 

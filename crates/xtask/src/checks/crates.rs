@@ -9,7 +9,11 @@ pub struct CrateRule {
 }
 
 /// Every crate of the workspace. A new crate is declared here in the same change that adds it.
-pub const CRATES: &[CrateRule] = &[CrateRule { name: "xtask", workspace: &["*"], outside: &["*"] }];
+pub const CRATES: &[CrateRule] = &[
+    // the game: Bevy, and nothing of the workspace's tools
+    CrateRule { name: "game", workspace: &[], outside: &["bevy"] },
+    CrateRule { name: "xtask", workspace: &["*"], outside: &["*"] },
+];
 
 /// One run-time dependency as a manifest names it: the key the code uses, the package it renames
 /// (`package = "…"`), and whether it takes its settings from the workspace's own table.
