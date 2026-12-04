@@ -8,3 +8,6 @@ Decisions waiting on the owner. None is in force until the owner decides it and 
 - **Playing together** ([[Stargrim Is First Person, Single Player With Online Co-op]]): when friends play together,
   does one of them host the game on their own computer, or do they all join a server we run?
 - **The name**: is Stargrim the game's name, or only the repository's?
+- **Walking** ([[Claude Sets Up the Repo]]): how fast does the player walk, and can they run?
+- **The player's colours** ([[Claude Sets Up the Repo]]): which of the set's colour schemes (navy, slate or desert)
+  does the player wear, or does each player choose?

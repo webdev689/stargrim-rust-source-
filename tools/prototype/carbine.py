@@ -8,12 +8,20 @@ from scene import glow_mat
 from vanguard import COLOUR, lin
 
 
+def clear_glass():
+    """The sight's pane: see-through, the world plain behind the reticle, with a faint tint and a glint. Alpha
+    rather than transmission, so the game draws it see-through too (glTF's blended alpha)."""
+    m = materials.plain('rifle.glass', lin((40, 60, 70)), metal=0.0, rough=0.05, spec=0.9)
+    m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.12
+    return m
+
+
 def rifle_mats():
     return {'body': materials.plain('rifle.body', lin(COLOUR['POLYMER']), metal=0.0, rough=0.55, spec=0.4),
             'metal': materials.plain('rifle.metal', lin(COLOUR['TRIM']), metal=0.85, rough=0.3, spec=0.5),
             'panel': materials.plain('rifle.panel', lin(COLOUR['PLATE']), metal=0.1, rough=0.38, spec=0.5),
             'dark': materials.plain('rifle.dark', lin((10, 11, 13)), rough=0.8, spec=0.1),
-            'glass': materials.plain('rifle.glass', lin((40, 60, 70)), metal=0.0, rough=0.05, spec=0.9),
+            'glass': clear_glass(),
             'glow': glow_mat('rifle.glow', COLOUR['GLOW'], 8.0),
             'screen': glow_mat('rifle.screen', COLOUR['GLOW'], 0.5),
             'reticle': glow_mat('rifle.reticle', (255, 70, 40), 20.0)}

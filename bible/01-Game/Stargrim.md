@@ -14,5 +14,8 @@ decision is recorded in [[Decisions]].
 
 > "4. Online co op 5. Completely rust 6. First person"
 
+> "Also the scope of what i want tge project to be is undecided"
+
 What these settle: [[Stargrim Is Its Own Game, Apart From No Shores]],
-[[Stargrim Is First Person, Single Player With Online Co-op]] and [[Stargrim Is Completely Rust, on Bevy]].
+[[Stargrim Is First Person, Single Player With Online Co-op]], [[Stargrim Is Completely Rust, on Bevy]] and
+[[The Game's Scope Is Undecided]].

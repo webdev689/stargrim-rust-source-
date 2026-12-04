@@ -56,6 +56,8 @@ Rules for keys, security and deploys need the owner's named approval.
 
 - `cargo xtask check`: everything CI runs. `cargo xtask repo`: only the repo checks.
 - `cargo xtask decisions [base]`: the owner's decisions over the files changed against base; read them first.
+- `python tools/prototype/export.py` (Blender's Python): the forge's models, into `generated/models`.
+- `cargo run -p game`: the game, in a window.
 
 ## Pull requests
 

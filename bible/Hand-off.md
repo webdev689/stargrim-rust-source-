@@ -10,6 +10,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Open pull requests
 
 - #1 The forge, kept as No Shores ships it, and the prototype on it
+- #2 The game opens on Bevy, walking the forge's prototype in first person
 
 ## Built
 
@@ -19,7 +20,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Next
 
-- **The game's first crate** on Bevy ([[Stargrim Is Completely Rust, on Bevy]]).
-- **The forge's models**: glTF out of the forge for the game to load ([[Forge]]).
+- **Merging**: #1, then #2. A Claude session's merge was refused by its permission check, so the owner merges them or
+  allows the session to.
+- **Playing together** waits on the owner ([[Open Questions]]): whether a friend's computer hosts or our server does
+  decides how the game's rules and the network are built.
+- **The forge's skeletons and animations** in glTF, so the figures move and first person's arms can.
 - The forge's makers load one another at start; trimming that to what Stargrim uses, and the prototype's rough spots,
   are in the forge note's limits ([[Forge]]).

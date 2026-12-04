@@ -1,0 +1,16 @@
+[package]
+name = "game"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "stargrim"
+path = "src/main.rs"
+
+[dependencies]
+bevy.workspace = true
+
+[lints]
+workspace = true

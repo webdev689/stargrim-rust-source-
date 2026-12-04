@@ -49,13 +49,33 @@ def _hip_hold():
     return fpstage.unproject(HIP['grip'][0], HIP['grip'][1], HIP['depth'], S), d, fpguns._turned(down, d, HIP['cant'])
 
 
+def eye_of(A, p):
+    """The figure's eye in pose `p`: between the eyes, a little before the head's middle."""
+    hc = armour.head(armour.Fit(A.skins[0], armour.STYLE[SET]))[0]
+    return p.world()['head'] @ Vector((hc + np.array([0.0, -0.06, -0.01]) - np.array(rest('head'))).tolist())
+
+
+def _own(grip, bore, belly):
+    """The gun's own frame (x belly, y gun-left, z bore, the grip its origin) in the eye's: x right, y ahead, z up."""
+    own = np.eye(4)
+    own[:3, 0], own[:3, 1], own[:3, 2], own[:3, 3] = belly, np.cross(bore, belly), bore, grip
+    return Matrix(own.tolist())
+
+
+def holds():
+    """The carbine's two places before the eye, each as the matrix from the gun's own frame to the eye's: `hip`, as
+    HIP holds it, and `sight`, the reticle on the screen's middle SIGHT out."""
+    reticle = G._frame(np.array((0.0, 0.068, 0.176)))   # the reticle's place in the gun's own frame
+    sight = _own(np.array([0.0, SIGHT, 0.0]) - np.array([0.0, reticle[2], -reticle[0]]), np.array([0.0, 1.0, 0.0]),
+                 np.array([0.0, 0.0, -1.0]))
+    return {'hip': _own(*_hip_hold()), 'sight': sight}
+
+
 def shots(A, mat, out, size, samples, figure, want):
     """`vm_hip` and `vm_ads`, each as `want` asks, into `out`; `figure` names the figure's objects, hidden here."""
     p, gear = layers.pose('gunshot', 1, 0, layers.PER)
     A.place(p, gear)
-    W = p.world()
-    hc = armour.head(armour.Fit(A.skins[0], armour.STYLE[SET]))[0]
-    eye = W['head'] @ Vector((hc + np.array([0.0, -0.06, -0.01]) - np.array(rest('head'))).tolist())
+    eye = eye_of(A, p)
     aim = gear['axe'].to_3x3() @ Vector(G._frame(np.array((0.0, 1.0, 0.0))).tolist())
     ahead = Vector((aim.x, aim.y, 0.0)).normalized()
     up = Vector((0.0, 0.0, 1.0))
@@ -68,10 +88,8 @@ def shots(A, mat, out, size, samples, figure, want):
     lights = _lights(eye, ahead, right, up)
     arms = hands.viewmodel(SET)
 
-    def shot(name, grip, bore, belly):
-        own = np.eye(4)
-        own[:3, 0], own[:3, 1], own[:3, 2], own[:3, 3] = belly, np.cross(bore, belly), bore, grip
-        M = to_world @ Matrix(own.tolist())
+    def shot(name, own):
+        M = to_world @ own
         for ob in A.axe:
             ob.matrix_world = M
         obs = hands.objects((('vm_R', arms[0]), ('vm_L', arms[1])), M, hands.materials_of(mat))
@@ -80,10 +98,8 @@ def shots(A, mat, out, size, samples, figure, want):
         for ob in obs:
             bpy.data.objects.remove(ob, do_unlink=True)
     if want('vm_hip'):
-        shot('vm_hip', *_hip_hold())
+        shot('vm_hip', holds()['hip'])
     if want('vm_ads'):
-        reticle = G._frame(np.array((0.0, 0.068, 0.176)))   # the reticle's place in the gun's own frame
-        shot('vm_ads', np.array([0.0, SIGHT, 0.0]) - np.array([0.0, reticle[2], -reticle[0]]),
-             np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, -1.0]))
+        shot('vm_ads', holds()['sight'])
     for ob in lights:
         bpy.data.objects.remove(ob, do_unlink=True)
