@@ -9,6 +9,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
+- #1 The forge, kept as No Shores ships it, and the prototype on it
+
 ## Built
 
 - The repository's structure, carried over from No Shores
