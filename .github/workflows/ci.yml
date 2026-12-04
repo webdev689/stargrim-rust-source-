@@ -68,7 +68,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install Blender's module
-        run: pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt
+        run: |
+          pip install --require-hashes --only-binary=:all: -r tools/prototype/requirements.txt
       - name: Make the models
         run: python -I tools/prototype/export.py --out "$RUNNER_TEMP/models"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
