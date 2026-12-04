@@ -159,22 +159,22 @@ fn ordinary_words_are_not_history() {
 fn python_docstrings_and_trailing_comments_are_read() {
     let text = "def walk():\n    \"\"\"Changed on 2026-11-14,\n    see #1674.\"\"\"\n    x = '#1674'  # LOOT-GATE\n";
     let lines: Vec<usize> =
-        problems_in("tools/forge/body.py", text).iter().filter_map(|problem| problem.line).collect();
+        problems_in("tools/prototype/body.py", text).iter().filter_map(|problem| problem.line).collect();
     assert_eq!(lines, [2, 3, 4], "the docstring's two lines and the trailing comment, not the string");
     let long = format!("\"\"\"{}\"\"\"\n", "why\n".repeat(MAX_COMMENT_LINES + 1));
-    assert_eq!(problems_in("tools/forge/body.py", &long).len(), 1, "a long docstring is a long comment");
+    assert_eq!(problems_in("tools/prototype/body.py", &long).len(), 1, "a long docstring is a long comment");
 }
 
 #[test]
 fn raw_and_one_line_docstrings_are_read_but_an_assigned_string_is_not() {
     let raw = "def match():\n    r\"\"\"Changed on 2026-11-14.\"\"\"\n";
-    assert_eq!(problems_in("tools/forge/body.py", raw).len(), 1, "a raw docstring");
+    assert_eq!(problems_in("tools/prototype/body.py", raw).len(), 1, "a raw docstring");
     let one_line = "def walk(x: int) -> dict[str, int]: \"\"\"Fixed in #1674.\"\"\"\n";
-    assert_eq!(problems_in("tools/forge/body.py", one_line).len(), 1, "a docstring after a one-line header");
+    assert_eq!(problems_in("tools/prototype/body.py", one_line).len(), 1, "a docstring after a one-line header");
     let class = "class Ship(Base): '''See #1674.'''\n";
-    assert_eq!(problems_in("tools/forge/body.py", class).len(), 1, "a class's");
+    assert_eq!(problems_in("tools/prototype/body.py", class).len(), 1, "a class's");
     let assigned = "TEXT = \"\"\"Changed on 2026-11-14.\"\"\"\n";
-    assert!(problems_in("tools/forge/body.py", assigned).is_empty(), "a string assigned is data, not a comment");
+    assert!(problems_in("tools/prototype/body.py", assigned).is_empty(), "a string assigned is data, not a comment");
 }
 
 #[test]
@@ -182,16 +182,16 @@ fn a_string_assigned_over_several_lines_is_data_and_a_comment_after_it_is_read()
     let text =
         "TEXT = \"\"\"a line\n# LOOT-GATE, as data\n'quoted' and \\\"\"\" still open\n\"\"\"  # LOOT-GATE\nx = 1\n";
     let lines: Vec<usize> =
-        problems_in("tools/forge/body.py", text).iter().filter_map(|problem| problem.line).collect();
+        problems_in("tools/prototype/body.py", text).iter().filter_map(|problem| problem.line).collect();
     assert_eq!(lines, [4], "the comment after the string's close, not the line inside it");
     let single = "TEXT = '''a\n# see #1674\n'''\n";
-    assert!(problems_in("tools/forge/body.py", single).is_empty(), "in single quotes too");
+    assert!(problems_in("tools/prototype/body.py", single).is_empty(), "in single quotes too");
 }
 
 #[test]
 fn python_comments_follow_the_same_rules() {
     let text = format!("{}x = 1\n# SHIP-FIT tag\n", "# why\n".repeat(MAX_COMMENT_LINES + 1));
-    let problems = problems_in("tools/forge/body.py", &text);
+    let problems = problems_in("tools/prototype/body.py", &text);
     assert_eq!(problems.len(), 2);
 }
 

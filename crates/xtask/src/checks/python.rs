@@ -103,7 +103,7 @@ mod tests {
     use super::{check, is_tool};
 
     fn found(text: &str) -> Vec<String> {
-        check(&[("tools/forge/outpost.py".to_owned(), text.to_owned())])
+        check(&[("tools/prototype/outpost.py".to_owned(), text.to_owned())])
             .into_iter()
             .map(|problem| problem.to_string())
             .collect()
@@ -121,20 +121,20 @@ mod tests {
     #[test]
     fn a_name_left_by_a_rename_is_refused_where_it_is_read() {
         let text = "def scaffold(half):\n    half_x, half_y = half\n    return hx * half_y\n";
-        assert_eq!(found(text), ["tools/forge/outpost.py:3  [python] hx is never defined"]);
+        assert_eq!(found(text), ["tools/prototype/outpost.py:3  [python] hx is never defined"]);
         let elsewhere = "def keep():\n    hx = 1\n    return hx\n\n\ndef scaffold():\n    return hx\n";
-        assert_eq!(found(elsewhere), ["tools/forge/outpost.py:7  [python] hx is never defined"]);
+        assert_eq!(found(elsewhere), ["tools/prototype/outpost.py:7  [python] hx is never defined"]);
     }
 
     #[test]
     fn a_script_that_does_not_compile_is_refused() {
         let found = found("def scaffold(:\n    pass\n");
-        assert!(found.len() == 1 && found[0].starts_with("tools/forge/outpost.py:1  [python] does not compile"));
+        assert!(found.len() == 1 && found[0].starts_with("tools/prototype/outpost.py:1  [python] does not compile"));
     }
 
     #[test]
     fn only_our_tools_are_read() {
-        assert!(is_tool("tools/forge/bake.py"));
+        assert!(is_tool("tools/prototype/bake.py"));
         assert!(!is_tool("tools/claude-toolkit/check_tools.py"));
         assert!(!is_tool("crates/xtask/script.py"));
     }

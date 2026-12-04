@@ -37,11 +37,12 @@ impl fmt::Display for Problem {
     }
 }
 
-/// Kept exactly as its authors ship it: the Claude Code kit. Our code rules are for the code we write.
-const KEPT_AS_SHIPPED: &str = "tools/claude-toolkit/";
+/// Kept exactly as its authors ship it: the Claude Code kit, and the forge as No Shores ships it. Our code rules are
+/// for the code we write.
+const KEPT_AS_SHIPPED: [&str; 2] = ["tools/claude-toolkit/", "tools/forge/"];
 
 fn kept_as_shipped(path: &str) -> bool {
-    path.starts_with(KEPT_AS_SHIPPED)
+    KEPT_AS_SHIPPED.iter().any(|kept| path.starts_with(kept))
 }
 
 /// Every extension a TypeScript or JavaScript file may carry; the checks that read scripts all use this one list.
@@ -89,7 +90,7 @@ mod tests {
     #[test]
     fn our_source_files_are_code() {
         assert!(is_code("crates/xtask/src/main.rs"));
-        assert!(is_code("tools/forge/body.py"));
+        assert!(is_code("tools/prototype/body.py"));
         assert!(is_code(".github/scripts/label.mjs"));
     }
 
@@ -102,11 +103,15 @@ mod tests {
     }
 
     #[test]
-    fn the_kept_toolkit_and_non_code_files_are_not() {
+    fn the_kept_toolkit_and_forge_and_non_code_files_are_not() {
         assert!(!is_code("tools/claude-toolkit/check_tools.py"));
         assert!(!is_code("tools/claude-toolkit/hooks/guard.mjs"));
         assert!(!is_code("bible/Home.md"));
         assert!(kept_as_shipped("tools/claude-toolkit/install-all.sh"));
         assert!(!kept_as_shipped("tools/claude-toolkit.py"));
+        assert!(!is_code("tools/forge/layers.py"));
+        assert!(kept_as_shipped("tools/forge/specs/482.json"));
+        assert!(!kept_as_shipped("tools/forged.py"));
+        assert!(is_code("tools/prototype/render.py"));
     }
 }

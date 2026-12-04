@@ -8,5 +8,5 @@ type: reference
   denied, clippy's `all` group warned and denied in CI, and the names rule ([[Names Say What They Are]]).
 - **Formatting**: `rustfmt.toml`, lines up to 120 characters.
 - **Checks**: `cargo xtask check` runs everything CI runs ([[Checks]]).
-- **The forge** will be Python run in Blender, under `tools/forge/`
-  ([[The Forge Comes to This Repo, Stays Python and Makes 3D Models]]).
+- **The forge** is Python run in Blender's Python, bpy 5.2 as a module on Python 3.13;
+  `tools/prototype/requirements.txt` pins what it needs ([[Forge]]).
