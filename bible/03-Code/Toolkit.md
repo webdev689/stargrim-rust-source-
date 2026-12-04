@@ -58,6 +58,7 @@ each session does at its start and end; this note says how to use each tool.
 | rtk | Compacts `git status`, `git log` and `ls`; reads, greps, diffs, cargo's builds and tests, and `git push` stay exact. If an output looks cut, run it again as `rtk bypass <command>`. |
 | MarkItDown | `markitdown <file>` turns an uploaded PDF, Word, Excel or PowerPoint file into Markdown. |
 | SkillsMP | Find a skill for a new kind of job. |
+| Web research | WebSearch, then WebFetch on the pages that hold the answer. A page that answers 200 with almost no text was built by JavaScript, not refused: read it with the preinstalled Chromium (`page.goto(url, { waitUntil: 'networkidle' })`, then `document.body.innerText`). reddit is closed to WebSearch; GameSpot, GameFAQs, Tom's Hardware and dotesports refuse WebFetch, and fandom answers 402, so spend no calls on them. A research worker tags each fact as read on the page or taken from a search summary, and says up front which fetches failed. A DNS failure is the environment's allowlist, which the owner can widen, not a refusal. A PDF comes back as binary: run `pdftotext -layout` on the file WebFetch saved. |
 | claude-code-setup | "recommend Claude Code automations for this project" when the setup is reviewed or a new stack arrives. |
 | task-observer | Log each correction, tool clash or slow rule with its `new-observation.sh` into `$SHARED_DIR/task-observer`, never the repo. Workers never log; they end with an "OBSERVATIONS:" line and the controller logs it. The owner approves every rule change at a review. |
 | Syntax hook | "syntax check failed" after an Edit or Write means fix it now. |
@@ -66,6 +67,28 @@ each session does at its start and end; this note says how to use each tool.
 | Hook refresh | The post-merge and post-checkout hooks lay the kit's hooks again from `origin/main` wherever they differ, so merging `main` brings its newer guards into the session. |
 | Bash guard | `hooks/rtk-guard.py` refuses `pkill -f` (stop a process by its pid), polling CI with `gh` in a loop (subscribe to the pull request's activity instead) and `git stash` during a merge. |
 | Question guard | `hooks/ask-guard.py` refuses an AskUserQuestion until a read-only check has passed it. Hand the pending file to a read-only sub-agent that checks every fact the question states against the code and the notes, then `python3 ~/.claude/hooks/ask-guard.py --pass <hash>` and ask it again unchanged. |
+
+## Audits
+
+- After a feature of more than a few days, and before a pull request from several workers leaves draft, read-only
+  reviewers go over the integrated diff (`origin/main...HEAD`), beside the reviewer each worker ends with: one, or for
+  a change over about 20 files one for each area it touches, with that area's files, notes and spec sections. Each
+  brief gives what is already fixed and a findings format (file and line, the failing case, confidence), and none of
+  the controller's conclusions; they run no builds, so the CPU stays free.
+- A brief is built from records, not memory: the owner quoted from the transcript, with the text they saw just before;
+  the "known, left" list from a grep of `bible/Hand-off.md` and the open pull requests' text; for a catch-up, main's
+  new decisions and checks since the base (`git diff <base> origin/main -- bible/05-Decisions crates/xtask`).
+- Before the brief, `git fetch origin main`, commit the work and pin the auditor to a commit (a worktree at it, or
+  `git show <sha>:<path>`). Name the range by commits, `<merge-base>..<sha>`, or `HEAD^2..HEAD` when the head merged
+  main; `git merge-tree --write-tree --name-only HEAD origin/main` makes a conflict with main a finding. Make
+  no edit in the pinned tree until the auditor reports.
+- Time a slow test alone, after a build: `time cargo test -q -p <crate> <test> -- --exact`. A new test stays under
+  about 1 s on one core.
+- Each finding is measured before it is fixed: write the test that would catch it, with fixture values where the buggy
+  output differs from the expected, run it, and size the fix to what fails, not to the finding's wording.
+- The fixes are done when reverting each one's own lines alone (never the whole file or a stash) fails its new
+  assertion with that assertion's message, a side-effect review of the merged diff finds nothing beyond each fix's
+  stated change, and each finding is checked off against the pull request's text.
 
 ## Workers
 

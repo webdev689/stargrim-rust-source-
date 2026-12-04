@@ -18,6 +18,13 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   ([[The Repo Is Public and Carries No Shores' Tooling and Structure]]): the Cargo workspace with `cargo xtask` and
   its checks ([[Checks]]), CI, the Claude Code kit ([[Toolkit]]) and this vault.
 
+## Not yet seen, heard or played
+
+Sessions test offline and picture headless, on a software renderer, so these wait on a real GPU and a hand:
+
+- **The game (#2)**: seen only in headless pictures. Walking, looking and the sight are unplayed by hand, and its
+  frame rate on a real GPU is unmeasured (`STARGRIM_PERF=1`, [[Performance]]).
+
 ## Next
 
 - **Merging**: #1, then #2. A Claude session's merge was refused by its permission check, so the owner merges them or

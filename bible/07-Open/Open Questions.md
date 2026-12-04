@@ -3,7 +3,8 @@ type: index
 ---
 # Open Questions
 
-Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]].
+Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]]. Where the
+owner has said "later" or "not now", the owner's words follow the question.
 
 - **Playing together** ([[Stargrim Is First Person, Single Player With Online Co-op]]): when friends play together,
   does one of them host the game on their own computer, or do they all join a server we run?

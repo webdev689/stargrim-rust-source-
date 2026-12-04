@@ -919,6 +919,17 @@ def _():
         'run-worker.sh (all 5 MCP servers, plain Bash, empty stdin, worker role, inbox, pid file) + stop helper + brief template rules + install-all.sh cwd guard')
 
 
+@check('cargo lock')
+def _():
+    rc, o = sh(['bash', KIT + '/cargo-lock-test.sh'], timeout=60)
+    if rc:
+        return out('FAIL', 'cargo lock', o.strip()[-300:])
+    import filecmp
+    laid = shutil.which('cargo') == HOME + '/.local/bin/cargo' and filecmp.cmp(HOME + '/.local/bin/cargo', KIT + '/cargo-lock.sh', shallow=False)
+    out('PASS' if laid else 'WARN', 'cargo lock', 'one cargo build at a time on the machine (cargo-lock-test.sh); `cargo` is the kit\'s'
+        if laid else f'`cargo` on PATH is {shutil.which("cargo")}, not the kit\'s cargo-lock.sh in ~/.local/bin (install-all.sh lays it)')
+
+
 for f in sorted(glob.glob(KIT + '/checks.d/*.sh')):
     rc, o = sh(['bash', f], timeout=300)
     for line in o.strip().splitlines():

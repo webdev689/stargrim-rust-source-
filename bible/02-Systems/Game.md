@@ -1,6 +1,6 @@
 ---
 type: system
-status: prototype
+status: live
 code:
   - crates/game/src/lib.rs#app
   - crates/game/src/stage.rs#CRATES

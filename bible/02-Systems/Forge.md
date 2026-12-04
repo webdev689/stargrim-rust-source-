@@ -1,6 +1,6 @@
 ---
 type: system
-status: prototype
+status: live
 code:
   - tools/forge/armour.py#dress
   - tools/forge/gunplay.py#gun_at
